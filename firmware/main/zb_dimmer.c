@@ -3,6 +3,7 @@
 #include <string.h>
 #include "esp_app_desc.h"
 #include "esp_check.h"
+#include "esp_system.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_zigbee_core.h"
@@ -22,6 +23,23 @@ static const char *TAG = "zb";
 #define CFG_ATTR_MIN_OUTPUT   0x0000   /* u16, units of 0.01 % (500 = 5 %) */
 #define CFG_ATTR_GAMMA_X10    0x0001   /* u8, 10..40 */
 #define CFG_ATTR_HOLD_RAMP_MS 0x0002   /* u16, 1000..20000 */
+/* Read-only diagnostics, to tell a device that restarted from one the
+ * network could not reach. */
+#define CFG_ATTR_BOOT_COUNT   0x0010   /* u16, power-ups since the first boot */
+#define CFG_ATTR_RESET_REASON 0x0011   /* u8, esp_reset_reason() of this boot */
+#define CFG_ATTR_UPTIME       0x0012   /* u32, seconds since this boot */
+
+#define UPTIME_UPDATE_MS      60000
+
+/* Memory layout of the Zigbee stack: its tables are sized from the expected
+ * network size, and ZBOSS keeps them in zb_storage. A layout change must not
+ * meet a stored network made with another one (ZBOSS does not migrate it),
+ * so when ZB_LAYOUT differs from the one recorded in NVS the stored network
+ * is erased once and the device joins again. Bump it whenever
+ * DIMMER_ZB_NETWORK_SIZE or another stack size changes.
+ *   0: unknown (up to v0.5.1: 64 devices, SDK defaults)
+ *   1: v0.5.2, CONFIG_DIMMER_ZB_NETWORK_SIZE (256) */
+#define ZB_LAYOUT             1
 
 static volatile bool s_started;     /* esp_zb_start() has run: attributes exist */
 static uint32_t s_steer_retry_ms = 1000;
@@ -334,10 +352,27 @@ static esp_zb_cluster_list_t *build_clusters(bool on, uint8_t level)
                                           ESP_ZB_ZCL_ATTR_ACCESS_READ_WRITE, &gamma);
     esp_zb_custom_cluster_add_custom_attr(cfg, CFG_ATTR_HOLD_RAMP_MS, ESP_ZB_ZCL_ATTR_TYPE_U16,
                                           ESP_ZB_ZCL_ATTR_ACCESS_READ_WRITE, &ramp);
+    uint16_t boots = settings_boot_count();
+    uint8_t reason = (uint8_t)esp_reset_reason();
+    uint32_t uptime = 0;
+    esp_zb_custom_cluster_add_custom_attr(cfg, CFG_ATTR_BOOT_COUNT, ESP_ZB_ZCL_ATTR_TYPE_U16,
+                                          ESP_ZB_ZCL_ATTR_ACCESS_READ_ONLY, &boots);
+    esp_zb_custom_cluster_add_custom_attr(cfg, CFG_ATTR_RESET_REASON, ESP_ZB_ZCL_ATTR_TYPE_U8,
+                                          ESP_ZB_ZCL_ATTR_ACCESS_READ_ONLY, &reason);
+    esp_zb_custom_cluster_add_custom_attr(cfg, CFG_ATTR_UPTIME, ESP_ZB_ZCL_ATTR_TYPE_U32,
+                                          ESP_ZB_ZCL_ATTR_ACCESS_READ_ONLY, &uptime);
     esp_zb_cluster_list_add_custom_cluster(cl, cfg, ESP_ZB_ZCL_CLUSTER_SERVER_ROLE);
 
     zb_ota_add_cluster(cl);
     return cl;
+}
+
+static void uptime_tick(uint8_t param)
+{
+    uint32_t up = (uint32_t)(esp_timer_get_time() / 1000000);
+    esp_zb_zcl_set_attribute_val(DIMMER_ENDPOINT, CFG_CLUSTER_ID, ESP_ZB_ZCL_CLUSTER_SERVER_ROLE,
+                                 CFG_ATTR_UPTIME, &up, false);
+    esp_zb_scheduler_alarm(uptime_tick, 0, UPTIME_UPDATE_MS);
 }
 
 static void zb_task(void *arg)
@@ -347,6 +382,9 @@ static void zb_task(void *arg)
         .install_code_policy = false,
         .nwk_cfg.zczr_cfg = {.max_children = 10},
     };
+    /* Before esp_zb_init(): sizes the neighbor and routing tables. The SDK
+     * default (64) is smaller than many real networks. */
+    esp_zb_overall_network_size_set(CONFIG_DIMMER_ZB_NETWORK_SIZE);
     esp_zb_init(&cfg);
 
     bool on;
@@ -367,8 +405,19 @@ static void zb_task(void *arg)
     esp_zb_identify_notify_handler_register(DIMMER_ENDPOINT, identify_cb);
     esp_zb_set_primary_network_channel_set(ESP_ZB_TRANSCEIVER_ALL_CHANNELS_MASK);
 
+    bool new_layout = settings_zb_layout() != ZB_LAYOUT;
+    if (new_layout) {
+        ESP_LOGW(TAG, "Zigbee memory layout %u -> %u: erasing the stored network, "
+                 "the device has to join again", settings_zb_layout(), ZB_LAYOUT);
+        esp_zb_nvram_erase_at_start(true);
+    }
+
     ESP_ERROR_CHECK(esp_zb_start(false));
     s_started = true;
+    if (new_layout) {
+        settings_set_zb_layout(ZB_LAYOUT);
+    }
+    esp_zb_scheduler_alarm(uptime_tick, 0, 1000);
     esp_zb_stack_main_loop();
     vTaskDelete(NULL);
 }

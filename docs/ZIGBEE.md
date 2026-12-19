@@ -78,6 +78,25 @@ touching it, the dimmer reported on its own at 13:09:16 and 13:14:16
 (`elapsed` ≈ 296 s), on/off and level a few seconds apart, and no ping
 failed.
 
+### Large networks: the stack's table sizes
+
+The same afternoon the dimmer went unreachable for about 50 minutes and
+then came back by itself, without restarting: first its own reports
+stopped arriving, then even pings with route recovery failed. Espressif's
+Zigbee SDK sizes a router's neighbor and routing tables from an expected
+network size of **64** by default, and that network had 66 devices, 44 of
+them routers.
+
+Since 0.5.2 the firmware sizes them for **256** devices
+(`DIMMER_ZB_NETWORK_SIZE`). ZBOSS keeps those tables in `zb_storage` and
+does not migrate them to a different size, so the first boot of 0.5.2
+(or of any version that changes the layout) **erases the stored network
+once and the dimmer has to join again**: *Permit join* in Zigbee2MQTT.
+It keeps its IEEE address, so Zigbee2MQTT keeps its name and settings;
+the dimmer's own settings and state are not affected. With the new
+diagnostics, a recurrence will show whether the dimmer restarted or the
+network could not reach it.
+
 Written for Zigbee2MQTT 2.x and checked against zigbee-herdsman-converters
 26.90.0 (the version in Zigbee2MQTT 2.13).
 
@@ -155,6 +174,15 @@ flash.
 | 0x0000 | uint16 | Output at level 1, in units of 0.01 % (500 = 5 %) | 0–2500 | 500 |
 | 0x0001 | uint8 | Gamma × 10 | 10–40 | 28 |
 | 0x0002 | uint16 | Full ramp time while holding a button, ms | 1000–20000 | 4000 |
+
+Read-only diagnostics (firmware 0.5.2 and later; the converter shows them
+as *Boot count*, *Last reset reason* and *Uptime*):
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| 0x0010 | uint16 | power-ups since the first boot |
+| 0x0011 | uint8 | reason of the last start, `esp_reset_reason()` (1 power-on, 3 software, 4 panic, 5–7 watchdogs, 9 brownout…) |
+| 0x0012 | uint32 | seconds since the last start, updated every minute |
 
 Output curve:
 

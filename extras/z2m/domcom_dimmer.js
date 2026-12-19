@@ -38,6 +38,10 @@ module.exports = {
                 minOutput: {name: 'minOutput', ID: 0x0000, type: Zcl.DataType.UINT16, write: true, max: 2500},
                 gamma: {name: 'gamma', ID: 0x0001, type: Zcl.DataType.UINT8, write: true, max: 40},
                 holdRampMs: {name: 'holdRampMs', ID: 0x0002, type: Zcl.DataType.UINT16, write: true, max: 20000},
+                // Read-only diagnostics (firmware 0.5.2 and later)
+                bootCount: {name: 'bootCount', ID: 0x0010, type: Zcl.DataType.UINT16},
+                resetReason: {name: 'resetReason', ID: 0x0011, type: Zcl.DataType.UINT8},
+                uptime: {name: 'uptime', ID: 0x0012, type: Zcl.DataType.UINT32},
             },
             commands: {},
             commandsResponse: {},
@@ -86,11 +90,54 @@ module.exports = {
             reporting: false,
             entityCategory: 'config',
         }),
+        // Diagnostics: they tell a dimmer that restarted (boot count up,
+        // reset reason, short uptime) from one the network could not reach.
+        m.numeric({
+            name: 'boot_count',
+            label: 'Boot count',
+            cluster: CONFIG_CLUSTER,
+            attribute: 'bootCount',
+            description: 'Power-ups since the first boot.',
+            access: 'STATE_GET',
+            reporting: false,
+            entityCategory: 'diagnostic',
+        }),
+        m.enumLookup({
+            name: 'reset_reason',
+            label: 'Last reset reason',
+            cluster: CONFIG_CLUSTER,
+            attribute: 'resetReason',
+            description: 'Why the dimmer last started (ESP-IDF esp_reset_reason).',
+            lookup: {
+                unknown: 0, power_on: 1, external: 2, software: 3, panic: 4,
+                interrupt_watchdog: 5, task_watchdog: 6, other_watchdog: 7, deep_sleep: 8,
+                brownout: 9, sdio: 10, usb: 11, jtag: 12, efuse: 13, power_glitch: 14, cpu_lockup: 15,
+            },
+            access: 'STATE_GET',
+            reporting: false,
+            entityCategory: 'diagnostic',
+        }),
+        m.numeric({
+            name: 'uptime',
+            label: 'Uptime',
+            cluster: CONFIG_CLUSTER,
+            attribute: 'uptime',
+            description: 'Time since the dimmer last started (updated every minute).',
+            unit: 'h',
+            scale: 3600,
+            precision: 2,
+            access: 'STATE_GET',
+            reporting: false,
+            entityCategory: 'diagnostic',
+        }),
         // Read the settings once on configure, so Home Assistant shows the
         // current values instead of empty fields.
         {
             isModernExtend: true,
-            configure: [m.setupConfigureForReading(CONFIG_CLUSTER, ['minOutput', 'gamma', 'holdRampMs'])],
+            configure: [
+                m.setupConfigureForReading(CONFIG_CLUSTER, ['minOutput', 'gamma', 'holdRampMs']),
+                m.setupConfigureForReading(CONFIG_CLUSTER, ['bootCount', 'resetReason', 'uptime']),
+            ],
         },
         // Periodic reports. m.light() configures no reporting by default (and
         // 18 h at most when asked to), so the dimmer never talked on its own:

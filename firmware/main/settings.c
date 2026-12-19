@@ -20,6 +20,7 @@ static uint16_t s_onoff_tt = CONFIG_DIMMER_ONOFF_FADE_DS;
 static uint16_t s_min_output = CONFIG_DIMMER_MIN_DUTY_X10000;
 static uint8_t s_gamma_x10 = CONFIG_DIMMER_GAMMA_X10;
 static uint16_t s_hold_ramp_ms = CONFIG_DIMMER_HOLD_RAMP_MS;
+static uint16_t s_boot_count;
 static bool s_saved_on;
 static uint8_t s_saved_level = LIGHT_LEVEL_MAX;
 
@@ -84,6 +85,12 @@ void settings_init(void)
     const esp_timer_create_args_t a = {.callback = save_cb, .name = "save"};
     ESP_ERROR_CHECK(esp_timer_create(&a, &s_save_timer));
 
+    s_boot_count = get_u16("boots", 0);
+    if (s_boot_count < UINT16_MAX) {
+        s_boot_count++;
+    }
+    put_u16("boots", s_boot_count);
+
     /* Leftover of the power-cycle reset (v0.1.x-v0.2.0, removed in v0.2.1). */
     if (nvs_erase_key(s_nvs, "pc") == ESP_OK) {
         nvs_commit(s_nvs);
@@ -145,6 +152,10 @@ void settings_set_onoff_transition(uint16_t v)
         put_u16("onoff_tt", v);
     }
 }
+
+uint16_t settings_boot_count(void) { return s_boot_count; }
+uint8_t settings_zb_layout(void) { return get_u8("zb_layout", 0); }
+void settings_set_zb_layout(uint8_t v) { put_u8("zb_layout", v); }
 
 uint16_t settings_min_output(void) { return s_min_output; }
 uint8_t settings_gamma_x10(void) { return s_gamma_x10; }

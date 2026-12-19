@@ -1,7 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.5.2 — 2026-12-19
 
+- **Zigbee tables sized for 256 devices** (`DIMMER_ZB_NETWORK_SIZE`; the
+  SDK default was 64). In a 66-device network with 44 routers the dimmer
+  lost its routes and stayed unreachable for about 50 minutes without
+  restarting. **Updating to 0.5.2 erases the stored network once: the
+  dimmer has to join again** (*Permit join*; Zigbee2MQTT keeps its name and
+  settings, the dimmer keeps its own).
+- Diagnostics in the settings cluster, read-only: boot count, last reset
+  reason and uptime; the converter shows them.
 - Zigbee2MQTT converter: on/off and level reported at least every 5
   minutes. Without periodic reports the dimmer only talked on changes, so
   one ping that did not get through left it "offline" in Zigbee2MQTT and

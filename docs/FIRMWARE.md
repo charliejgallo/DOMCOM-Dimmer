@@ -69,6 +69,7 @@ The two are not equivalent:
 | `DIMMER_LEVEL_SMOOTH_MS` | 150 | smoothing between level steps |
 | `DIMMER_HOLD_RAMP_MS` | 4000 | also over Zigbee |
 | `DIMMER_RESET_HOLD_S` | 10 | seconds on BOOT to leave the network |
+| `DIMMER_ZB_NETWORK_SIZE` | 256 | sizes the stack's neighbor/routing tables (SDK default 64); changing it changes the memory layout, see `ZB_LAYOUT` in `zb_dimmer.c` |
 | `DIMMER_MANUFACTURER` / `DIMMER_MODEL` | `DOMCOM` / `DOMCOM-Dimmer` | Basic cluster |
 | `DIMMER_OTA_MANUFACTURER_CODE` | 0x131B | OTA client and `.ota` files |
 | `DIMMER_OTA_IMAGE_TYPE` | 0x4443 | one per hardware variant |
@@ -125,5 +126,7 @@ NVS keys (namespace `dimmer`):
 | `min_out` | u16 | minimum output, units of 0.01 % |
 | `gamma` | u8 | gamma × 10 |
 | `ramp_ms` | u16 | button ramp, ms |
+| `boots` | u16 | power-ups since the first boot (diagnostics) |
+| `zb_layout` | u8 | Zigbee memory layout the stored network was made with; a mismatch erases `zb_storage` once |
 
 The `pc` key (power-cycle counter, v0.1.x–v0.2.0) is erased at boot.

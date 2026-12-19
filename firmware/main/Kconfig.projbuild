@@ -86,6 +86,19 @@ menu "DOMCOM Dimmer"
             range 0 60
     endmenu
 
+    menu "Zigbee network"
+        config DIMMER_ZB_NETWORK_SIZE
+            int "Expected network size (devices)"
+            default 256
+            range 64 1024
+            help
+                Sizes the Zigbee stack's neighbor and routing tables. The SDK
+                default of 64 was too small for a 66-device home network: the
+                dimmer lost its routes and went unreachable for long spells.
+                Changing it changes the stack's memory layout: bump ZB_LAYOUT
+                in zb_dimmer.c too, so the stored network is erased once.
+    endmenu
+
     menu "Zigbee identity"
         config DIMMER_MANUFACTURER
             string "Manufacturer (Basic 0x0004)"

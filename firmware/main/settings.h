@@ -33,3 +33,11 @@ uint8_t settings_gamma_x10(void);
 void settings_set_gamma_x10(uint8_t v);
 uint16_t settings_hold_ramp_ms(void);
 void settings_set_hold_ramp_ms(uint16_t v);
+
+/* Diagnostics: power-ups since the first boot (counted in settings_init). */
+uint16_t settings_boot_count(void);
+
+/* Version of the Zigbee stack's memory layout the stored network was made
+ * with (see ZB_LAYOUT in zb_dimmer.c); 0 if unknown. */
+uint8_t settings_zb_layout(void);
+void settings_set_zb_layout(uint8_t v);
