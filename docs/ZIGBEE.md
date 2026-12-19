@@ -51,8 +51,27 @@ as configuration entities, which Home Assistant shows under the device's
    the folder if it does not exist).
 2. Restart Zigbee2MQTT. The log lists the converter as loaded.
 3. On the device page, *Reconfigure* (the yellow button). The device does
-   not need to be paired again; *Reconfigure* reads the current settings so
-   that they show up.
+   not need to be paired again. *Reconfigure* reads the current settings so
+   that they show up, and sets up the periodic reports (below). Do it again
+   whenever the converter changes.
+
+### Availability and periodic reports
+
+Zigbee2MQTT considers a router alive while it hears from it; after 10
+minutes of silence it pings it (one read, with no retry), and a ping that
+does not get through marks it *offline* until the device talks again.
+Without reports of its own the dimmer only talks when something changes,
+so on a busy network one lost ping left it "offline" for hours while it
+still answered commands (seen on 2026-12-19: a ping failed with
+`Delivery failed` after more than 9 hours without a message from the
+dimmer).
+
+The converter therefore configures on/off and level to be reported at
+least **every 5 minutes** (and at once on every change). That keeps the
+device visibly alive, makes pings rarely needed and keeps the route to it
+fresh; two small reports every 5 minutes are negligible traffic. Without
+the converter, Zigbee2MQTT's generated definition sets up no periodic
+reports.
 
 Written for Zigbee2MQTT 2.x and checked against zigbee-herdsman-converters
 26.90.0 (the version in Zigbee2MQTT 2.13).

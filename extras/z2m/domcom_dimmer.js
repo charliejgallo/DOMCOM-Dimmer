@@ -21,6 +21,9 @@ const m = require('zigbee-herdsman-converters/lib/modernExtend');
 // Must match CFG_CLUSTER_ID and CFG_ATTR_* in firmware/main/zb_dimmer.c
 const CONFIG_CLUSTER = 'domcomDimmerConfig';
 
+// Longest silence between reports of on/off and level (seconds).
+const REPORT_MAX_S = 300;
+
 module.exports = {
     zigbeeModel: ['DOMCOM-Dimmer'],
     model: 'DOMCOM-Dimmer',
@@ -88,6 +91,24 @@ module.exports = {
         {
             isModernExtend: true,
             configure: [m.setupConfigureForReading(CONFIG_CLUSTER, ['minOutput', 'gamma', 'holdRampMs'])],
+        },
+        // Periodic reports. m.light() configures no reporting by default (and
+        // 18 h at most when asked to), so the dimmer never talked on its own:
+        // Zigbee2MQTT only knew it was alive through pings, and one ping that
+        // failed to get through (busy mesh, "Delivery failed") left it
+        // "offline" for hours. Reporting on/off and level every 5 minutes
+        // keeps it visibly alive, so pings are rarely needed, and keeps the
+        // route to it fresh. Changes are still reported at once.
+        {
+            isModernExtend: true,
+            configure: [
+                m.setupConfigureForReporting('genOnOff', 'onOff', {
+                    config: {min: 0, max: REPORT_MAX_S, change: 1},
+                }),
+                m.setupConfigureForReporting('genLevelCtrl', 'currentLevel', {
+                    config: {min: 1, max: REPORT_MAX_S, change: 1},
+                }),
+            ],
         },
     ],
 };
