@@ -97,6 +97,18 @@ the dimmer's own settings and state are not affected. With the new
 diagnostics, a recurrence will show whether the dimmer restarted or the
 network could not reach it.
 
+Checked on the board (2026-12-19): 0.5.1 → 0.5.2 over the air with the
+42.8 KB patch (7.6 minutes, 856 blocks); the dimmer restarted, erased its
+stored network as intended and joined again under *Permit join* within
+seconds, keeping its Zigbee2MQTT name. Zigbee2MQTT interviewed and
+configured it by itself; the diagnostics read boot count 1, reset reason
+`software`. Periodic reports resumed every ~5 minutes with no failed pings.
+Two commands sent about 30 s after it rejoined failed with
+`Delivery failed` while the new routes formed.
+
+The uptime is read on demand (refresh it in Zigbee2MQTT or Home
+Assistant); it is not reported periodically, to keep traffic down.
+
 Written for Zigbee2MQTT 2.x and checked against zigbee-herdsman-converters
 26.90.0 (the version in Zigbee2MQTT 2.13).
 

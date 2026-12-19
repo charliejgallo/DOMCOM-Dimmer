@@ -10,6 +10,8 @@
   settings, the dimmer keeps its own).
 - Diagnostics in the settings cluster, read-only: boot count, last reset
   reason and uptime; the converter shows them.
+- Installed on the board from the release's 42.8 KB patch; it rejoined
+  after *Permit join*, kept its name, and reports every ~5 minutes again.
 - Zigbee2MQTT converter: on/off and level reported at least every 5
   minutes. Without periodic reports the dimmer only talked on changes, so
   one ping that did not get through left it "offline" in Zigbee2MQTT and
