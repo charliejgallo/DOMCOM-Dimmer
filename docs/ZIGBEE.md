@@ -73,6 +73,11 @@ fresh; two small reports every 5 minutes are negligible traffic. Without
 the converter, Zigbee2MQTT's generated definition sets up no periodic
 reports.
 
+Checked on the board (2026-12-19), after *Reconfigure*: with nobody
+touching it, the dimmer reported on its own at 13:09:16 and 13:14:16
+(`elapsed` ≈ 296 s), on/off and level a few seconds apart, and no ping
+failed.
+
 Written for Zigbee2MQTT 2.x and checked against zigbee-herdsman-converters
 26.90.0 (the version in Zigbee2MQTT 2.13).
 

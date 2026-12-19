@@ -6,7 +6,8 @@
   minutes. Without periodic reports the dimmer only talked on changes, so
   one ping that did not get through left it "offline" in Zigbee2MQTT and
   Home Assistant for hours while it still answered commands. Copy the
-  converter and *Reconfigure* the device. No firmware change.
+  converter and *Reconfigure* the device. No firmware change. Checked on
+  the board: unattended reports every ~296 s, no failed pings.
 - Wi-Fi firmware: `esphome/domcom-dimmer.yaml` (ESPHome 2026.11, ESP32-C6,
   esp-idf) with the same pins and behaviour as the Zigbee firmware: 19.5 kHz
   PWM with LEDC dithering, gamma 2.8 and a 5 % floor adjustable from Home
