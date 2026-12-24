@@ -1,3 +1,22 @@
+<p align="center">
+  <a href="https://domcom.ar"><img src="docs/brand/banner-dimmer.svg" width="100%" alt="DOMCOM Dimmer: Zigbee dimmer for LED strips"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/charliejgallo/DOMCOM-Dimmer/releases/latest"><img src="https://img.shields.io/github/v/release/charliejgallo/DOMCOM-Dimmer?style=flat-square&color=385492" alt="Latest release"></a>
+  <a href="docs/FIRMWARE.md"><img src="https://img.shields.io/badge/ESP32--C6-ESP--IDF-385492?style=flat-square&logo=espressif&logoColor=white" alt="ESP32-C6, ESP-IDF"></a>
+  <a href="docs/ZIGBEE.md"><img src="https://img.shields.io/badge/Zigbee-3.0-385492?style=flat-square&logo=zigbee&logoColor=white" alt="Zigbee 3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20NC-385492?style=flat-square" alt="License: PolyForm Noncommercial"></a>
+  <a href="https://domcom.ar"><img src="https://img.shields.io/badge/web-domcom.ar-385492?style=flat-square" alt="domcom.ar"></a>
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://github.com/charliejgallo/DOMCOM-Dimmer/releases">Releases</a>
+</p>
+
 # DOMCOM Dimmer
 
 Zigbee dimmer for single-colour LED strips (12/24 V DC, low-side MOSFET) on
@@ -117,3 +136,19 @@ separate license from the author.
 Third-party code, each under its own license: Espressif's esp-zigbee-lib
 and esp-zboss-lib, esp_delta_ota (Apache-2.0) with detools (BSD-2-Clause)
 and heatshrink (ISC).
+
+---
+
+<p align="center">
+  <a href="https://domcom.ar">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/domcom-logo-dark.svg">
+      <img src="docs/brand/domcom-logo-light.svg" width="180" alt="DOMCOM">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  Made by <a href="https://domcom.ar"><b>DOMCOM</b></a>: security, home automation and networks.<br>
+  <a href="https://domcom.ar">domcom.ar</a>
+</p>
